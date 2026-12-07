@@ -1,0 +1,226 @@
+{
+  "flow_id": "budget_review_v1",
+  "title": "Budget Review Module v1",
+  "start_node": "budget_complete",
+  "nodes": [
+    {
+      "id": "budget_complete",
+      "prompt": "Is a complete budget estimate included (line-items, contingencies, allowances)?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "YES",
+          "label": "Yes",
+          "score": 0,
+          "next": "estimate_level"
+        },
+        {
+          "value": "NO",
+          "label": "No - incomplete or high-level only",
+          "score": -20,
+          "next": "FINAL_BUDGET_INCOMPLETE"
+        }
+      ]
+    },
+    {
+      "id": "estimate_level",
+      "prompt": "What is the fidelity level of the estimate?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "CLASS_5",
+          "label": "Class 5 - Order of Magnitude",
+          "score": -15,
+          "next": "contingency"
+        },
+        {
+          "value": "CLASS_4",
+          "label": "Class 4 - Study Estimate",
+          "score": -10,
+          "next": "contingency"
+        },
+        {
+          "value": "CLASS_3",
+          "label": "Class 3 - Budgetary",
+          "score": -5,
+          "next": "contingency"
+        },
+        {
+          "value": "CLASS_2",
+          "label": "Class 2 - Conceptual",
+          "score": 0,
+          "next": "contingency"
+        }
+      ]
+    },
+    {
+      "id": "contingency",
+      "prompt": "Is contingency defined and appropriate for project stage?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "YES",
+          "label": "Yes - contingency present and reasonable",
+          "score": 0,
+          "next": "allowances"
+        },
+        {
+          "value": "NO",
+          "label": "No - missing or insufficient contingency",
+          "score": -10,
+          "next": "allowances"
+        }
+      ]
+    },
+    {
+      "id": "allowances",
+      "prompt": "Are allowances and allowances for unknowns clearly documented?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "YES",
+          "label": "Yes",
+          "score": 0,
+          "next": "scope_vs_budget"
+        },
+        {
+          "value": "NO",
+          "label": "No or unclear",
+          "score": -5,
+          "next": "scope_vs_budget"
+        }
+      ]
+    },
+    {
+      "id": "scope_vs_budget",
+      "prompt": "Does the budget align with the defined scope and schedule?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "YES",
+          "label": "Yes - aligned",
+          "score": 0,
+          "next": "funding_confirmed"
+        },
+        {
+          "value": "NO",
+          "label": "No - gaps or unrealistic schedule",
+          "score": -15,
+          "next": "funding_confirmed"
+        }
+      ]
+    },
+    {
+      "id": "funding_confirmed",
+      "prompt": "Is project funding and owner contingency confirmed?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "YES",
+          "label": "Yes",
+          "score": 0,
+          "next": "pricing_history"
+        },
+        {
+          "value": "NO",
+          "label": "No - funding unclear",
+          "score": -20,
+          "next": "FINAL_FUNDING_RISK"
+        }
+      ]
+    },
+    {
+      "id": "pricing_history",
+      "prompt": "Is there recent market pricing or vendor quotes supporting estimates?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "YES",
+          "label": "Yes - quotes/benchmarks",
+          "score": 0,
+          "next": "risk_allocations"
+        },
+        {
+          "value": "NO",
+          "label": "No - no market data",
+          "score": -10,
+          "next": "risk_allocations"
+        }
+      ]
+    },
+    {
+      "id": "risk_allocations",
+      "prompt": "Are risks & allowances allocated and documented (owner vs contractor)?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "YES",
+          "label": "Yes - well allocated",
+          "score": 0,
+          "next": "change_order_history"
+        },
+        {
+          "value": "NO",
+          "label": "No - unclear or missing",
+          "score": -10,
+          "next": "change_order_history"
+        }
+      ]
+    },
+    {
+      "id": "change_order_history",
+      "prompt": "Does the historical change order data suggest cost growth risk?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "LOW",
+          "label": "Low change order history",
+          "score": 0,
+          "next": "FINAL_BUDGET_OK"
+        },
+        {
+          "value": "MEDIUM",
+          "label": "Moderate change order history",
+          "score": -5,
+          "next": "FINAL_REVIEW_REQUIRED"
+        },
+        {
+          "value": "HIGH",
+          "label": "High change order history",
+          "score": -15,
+          "next": "FINAL_REVIEW_REQUIRED"
+        }
+      ]
+    }
+  ],
+  "final_nodes": [
+    {
+      "id": "FINAL_BUDGET_INCOMPLETE",
+      "label": "Budget Incomplete - Stop Review",
+      "recommended_action": "Request complete estimate and resubmit",
+      "score": -20,
+      "sentiment": "negative"
+    },
+    {
+      "id": "FINAL_FUNDING_RISK",
+      "label": "Funding Risk - Stop Review",
+      "recommended_action": "Clarify funding and owner contingency before proceeding",
+      "score": -20,
+      "sentiment": "negative"
+    },
+    {
+      "id": "FINAL_REVIEW_REQUIRED",
+      "label": "Review Required - Elevated Risk",
+      "recommended_action": "Escalate to senior reviewer; recommend further cost validation",
+      "score": -10,
+      "sentiment": "negative"
+    },
+    {
+      "id": "FINAL_BUDGET_OK",
+      "label": "Budget Reviewed - Proceed",
+      "recommended_action": "Budget looks acceptable; proceed with procurement",
+      "score": 0,
+      "sentiment": "positive"
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "flow_id": "environmental_review_v1",
+  "title": "Environmental Review Module v1",
+  "start_node": "esa_provided",
+  "nodes": [
+    {
+      "id": "esa_provided",
+      "prompt": "Is an environmental site assessment (ESA) provided?",
+      "input_type": "choice",
+      "options": [
+        { "value": "YES", "label": "Yes", "score": 0, "next": "contamination" },
+        {
+          "value": "NO",
+          "label": "No - ESA missing",
+          "score": -20,
+          "next": "FINAL_ESA_MISSING"
+        }
+      ]
+    },
+    {
+      "id": "contamination",
+      "prompt": "Is there evidence of contamination or regulated fill on the site?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "NO",
+          "label": "No contamination",
+          "score": 0,
+          "next": "wetlands"
+        },
+        {
+          "value": "YES",
+          "label": "Yes - contamination indicated",
+          "score": -20,
+          "next": "FINAL_CONTAMINATION_RISK"
+        }
+      ]
+    },
+    {
+      "id": "wetlands",
+      "prompt": "Are wetlands or jurisdictional waters present that impact development?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "NO",
+          "label": "No wetlands",
+          "score": 0,
+          "next": "asbestos_lead"
+        },
+        {
+          "value": "YES",
+          "label": "Yes - wetlands present",
+          "score": -15,
+          "next": "asbestos_lead"
+        }
+      ]
+    },
+    {
+      "id": "asbestos_lead",
+      "prompt": "Are asbestos/lead or other hazardous building materials present in existing structures?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "NO",
+          "label": "No hazardous materials",
+          "score": 0,
+          "next": "stormwater"
+        },
+        {
+          "value": "YES",
+          "label": "Yes - hazardous materials present",
+          "score": -10,
+          "next": "stormwater"
+        }
+      ]
+    },
+    {
+      "id": "stormwater",
+      "prompt": "Are stormwater controls and permits addressed?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "YES",
+          "label": "Yes - stormwater addressed",
+          "score": 0,
+          "next": "remediation_plan"
+        },
+        {
+          "value": "NO",
+          "label": "No - stormwater not addressed",
+          "score": -10,
+          "next": "remediation_plan"
+        }
+      ]
+    },
+    {
+      "id": "remediation_plan",
+      "prompt": "Is a remediation or environmental management plan provided if needed?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "YES",
+          "label": "Yes - plan provided",
+          "score": 0,
+          "next": "FINAL_ENV_OK"
+        },
+        {
+          "value": "NO",
+          "label": "No - remediation plan missing",
+          "score": -15,
+          "next": "FINAL_REVIEW_REQUIRED"
+        }
+      ]
+    }
+  ],
+  "final_nodes": [
+    {
+      "id": "FINAL_ESA_MISSING",
+      "label": "ESA Missing - Stop Review",
+      "recommended_action": "Obtain environmental site assessment and resubmit",
+      "score": -20,
+      "sentiment": "negative"
+    },
+    {
+      "id": "FINAL_CONTAMINATION_RISK",
+      "label": "Contamination Risk - Stop Review",
+      "recommended_action": "Conduct remediation and environmental assessment",
+      "score": -20,
+      "sentiment": "negative"
+    },
+    {
+      "id": "FINAL_REVIEW_REQUIRED",
+      "label": "Further Review Required",
+      "recommended_action": "Provide remediation/management plan and reassess",
+      "score": -15,
+      "sentiment": "negative"
+    },
+    {
+      "id": "FINAL_ENV_OK",
+      "label": "Environmental Reviewed - Proceed",
+      "recommended_action": "Environmental conditions acceptable; proceed",
+      "score": 0,
+      "sentiment": "positive"
+    }
+  ]
+}

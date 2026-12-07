@@ -1,0 +1,160 @@
+{
+  "flow_id": "permits_review_v1",
+  "title": "Permits, Approvals & Utilities Review Module v1",
+  "start_node": "permits_required",
+  "nodes": [
+    {
+      "id": "permits_required",
+      "prompt": "Are all required permits identified (building, electrical, mechanical, utility connections)?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "YES",
+          "label": "Yes",
+          "score": 0,
+          "next": "zoning_compliance"
+        },
+        {
+          "value": "NO",
+          "label": "No - missing items",
+          "score": -20,
+          "next": "FINAL_PERMITS_MISSING"
+        }
+      ]
+    },
+    {
+      "id": "zoning_compliance",
+      "prompt": "Does the project comply with current zoning and land-use requirements?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "YES",
+          "label": "Yes",
+          "score": 0,
+          "next": "utility_capacity"
+        },
+        {
+          "value": "NO",
+          "label": "No - variance required",
+          "score": -15,
+          "next": "FINAL_ZONING_ISSUE"
+        }
+      ]
+    },
+    {
+      "id": "utility_capacity",
+      "prompt": "Are utility services (water, sewer, gas, power) capacity and availability confirmed?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "YES",
+          "label": "Yes",
+          "score": 0,
+          "next": "agency_approvals"
+        },
+        {
+          "value": "NO",
+          "label": "No - capacity issues",
+          "score": -20,
+          "next": "FINAL_UTILITIES_RISK"
+        }
+      ]
+    },
+    {
+      "id": "agency_approvals",
+      "prompt": "Are required agency approvals (fire marshal, health, environmental) identified and on track?",
+      "input_type": "choice",
+      "options": [
+        { "value": "YES", "label": "Yes", "score": 0, "next": "fee_estimates" },
+        {
+          "value": "NO",
+          "label": "No - approvals missing or delayed",
+          "score": -15,
+          "next": "FINAL_APPROVALS_DELAY"
+        }
+      ]
+    },
+    {
+      "id": "fee_estimates",
+      "prompt": "Are permit fees and impact fees estimated and included in the budget?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "YES",
+          "label": "Yes",
+          "score": 0,
+          "next": "timeline_impact"
+        },
+        {
+          "value": "NO",
+          "label": "No - fees not accounted for",
+          "score": -10,
+          "next": "timeline_impact"
+        }
+      ]
+    },
+    {
+      "id": "timeline_impact",
+      "prompt": "Do permit/approval timelines threaten the project schedule?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "NO",
+          "label": "No - schedule ok",
+          "score": 0,
+          "next": "FINAL_PERMITS_OK"
+        },
+        {
+          "value": "YES",
+          "label": "Yes - schedule at risk",
+          "score": -10,
+          "next": "FINAL_REVIEW_REQUIRED"
+        }
+      ]
+    }
+  ],
+  "final_nodes": [
+    {
+      "id": "FINAL_PERMITS_MISSING",
+      "label": "Permits Missing - Stop Review",
+      "recommended_action": "Identify required permits and resubmit",
+      "score": -20,
+      "sentiment": "negative"
+    },
+    {
+      "id": "FINAL_ZONING_ISSUE",
+      "label": "Zoning Issue - Stop Review",
+      "recommended_action": "Resolve zoning/variance before proceeding",
+      "score": -15,
+      "sentiment": "negative"
+    },
+    {
+      "id": "FINAL_UTILITIES_RISK",
+      "label": "Utility Capacity Risk - Stop Review",
+      "recommended_action": "Confirm utility capacity or redesign scope",
+      "score": -20,
+      "sentiment": "negative"
+    },
+    {
+      "id": "FINAL_APPROVALS_DELAY",
+      "label": "Agency Approvals Delayed",
+      "recommended_action": "Engage agencies; adjust schedule",
+      "score": -15,
+      "sentiment": "negative"
+    },
+    {
+      "id": "FINAL_REVIEW_REQUIRED",
+      "label": "Review Required - Elevated Risk",
+      "recommended_action": "Escalate to program leadership",
+      "score": -10,
+      "sentiment": "negative"
+    },
+    {
+      "id": "FINAL_PERMITS_OK",
+      "label": "Permits & Utilities Reviewed - Proceed",
+      "recommended_action": "No major permit/utility barriers identified",
+      "score": 0,
+      "sentiment": "positive"
+    }
+  ]
+}

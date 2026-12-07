@@ -1,0 +1,35 @@
+import type { ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { Panel } from "@/components/ui/panel";
+import { FieldSuccess } from "@/components/ui/text-field";
+
+type SettingsCardProps = {
+  title: string;
+  description: string;
+  submitLabel: string;
+  action: (form: FormData) => void;
+  notice: string | null;
+  children: ReactNode;
+};
+
+/** A titled settings form with one action and its confirmation message. */
+export function SettingsCard({
+  title,
+  description,
+  submitLabel,
+  action,
+  notice,
+  children,
+}: SettingsCardProps) {
+  return (
+    <Panel aria-label={title}>
+      <h2 className="type-h2 mb-1">{title}</h2>
+      <p className="mb-[18px] max-w-[60ch] text-ink-muted">{description}</p>
+      <form action={action} noValidate>
+        {children}
+        <Button type="submit">{submitLabel}</Button>
+      </form>
+      {notice && <FieldSuccess>{notice}</FieldSuccess>}
+    </Panel>
+  );
+}

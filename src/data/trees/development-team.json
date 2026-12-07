@@ -1,0 +1,136 @@
+{
+  "flow_id": "development_team_review_v1",
+  "title": "Development Team Review",
+  "start_node": "team_experience",
+  "nodes": [
+    {
+      "id": "team_experience",
+      "prompt": "How experienced is the development team with similar projects?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "EXPERIENCED",
+          "label": "Highly experienced",
+          "score": 0,
+          "next": "owner_capacity"
+        },
+        {
+          "value": "MODERATE",
+          "label": "Moderately experienced",
+          "score": -10,
+          "next": "owner_capacity"
+        },
+        {
+          "value": "LIMITED",
+          "label": "Limited experience",
+          "score": -20,
+          "next": "owner_capacity"
+        },
+        {
+          "value": "UNPROVEN",
+          "label": "Unproven / no comparable history",
+          "score": -35,
+          "next": "owner_capacity"
+        }
+      ]
+    },
+    {
+      "id": "owner_capacity",
+      "prompt": "Does the owner have adequate organizational and financial capacity?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "YES",
+          "label": "Yes",
+          "score": 0,
+          "next": "contractor_track_record"
+        },
+        {
+          "value": "NO",
+          "label": "No",
+          "score": -15,
+          "next": "FINAL_OWNER_CAPACITY"
+        }
+      ]
+    },
+    {
+      "id": "contractor_track_record",
+      "prompt": "Does the contractor have a solid track record for this delivery method?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "YES",
+          "label": "Yes",
+          "score": 0,
+          "next": "design_team_stability"
+        },
+        {
+          "value": "NO",
+          "label": "No",
+          "score": -15,
+          "next": "FINAL_CONTRACTOR_RISK"
+        }
+      ]
+    },
+    {
+      "id": "design_team_stability",
+      "prompt": "Is the design team stable and coordinated?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "YES",
+          "label": "Yes",
+          "score": 0,
+          "next": "cost_control_systems"
+        },
+        {
+          "value": "NO",
+          "label": "No",
+          "score": -15,
+          "next": "FINAL_DESIGN_RISK"
+        }
+      ]
+    },
+    {
+      "id": "cost_control_systems",
+      "prompt": "Are cost-control and reporting systems in place?",
+      "input_type": "choice",
+      "options": [
+        { "value": "YES", "label": "Yes", "score": 0, "next": "FINAL_TEAM_OK" },
+        {
+          "value": "NO",
+          "label": "No",
+          "score": -15,
+          "next": "FINAL_COST_CONTROL_RISK"
+        }
+      ]
+    }
+  ],
+  "final_nodes": [
+    {
+      "id": "FINAL_TEAM_OK",
+      "label": "Development team is acceptable",
+      "sentiment": "positive"
+    },
+    {
+      "id": "FINAL_OWNER_CAPACITY",
+      "label": "Owner capacity risk",
+      "sentiment": "negative"
+    },
+    {
+      "id": "FINAL_CONTRACTOR_RISK",
+      "label": "Contractor / trade team risk",
+      "sentiment": "negative"
+    },
+    {
+      "id": "FINAL_DESIGN_RISK",
+      "label": "Design coordination risk",
+      "sentiment": "negative"
+    },
+    {
+      "id": "FINAL_COST_CONTROL_RISK",
+      "label": "Cost control gaps",
+      "sentiment": "negative"
+    }
+  ]
+}

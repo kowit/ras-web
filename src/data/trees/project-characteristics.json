@@ -1,0 +1,71 @@
+{
+  "flow_id": "project_characteristics_v1",
+  "title": "Project Characteristics Review",
+  "start_node": "project_type",
+  "nodes": [
+    {
+      "id": "project_type",
+      "prompt": "What is the project type?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "NEW_CONSTRUCTION",
+          "label": "New Construction",
+          "score": 0,
+          "next": "site_constraints"
+        },
+        {
+          "value": "RENOVATION",
+          "label": "Renovation",
+          "score": -5,
+          "next": "site_constraints"
+        }
+      ]
+    },
+    {
+      "id": "site_constraints",
+      "prompt": "Are there known site constraints (access, wetlands, etc.)?",
+      "input_type": "choice",
+      "options": [
+        { "value": "NO", "label": "No", "score": 0, "next": "utilities" },
+        {
+          "value": "YES",
+          "label": "Yes",
+          "score": -15,
+          "next": "FINAL_SITE_CONSTRAINTS"
+        }
+      ]
+    },
+    {
+      "id": "utilities",
+      "prompt": "Are utilities known and available?",
+      "input_type": "choice",
+      "options": [
+        { "value": "YES", "label": "Yes", "score": 0, "next": "FINAL_OK" },
+        {
+          "value": "NO",
+          "label": "No",
+          "score": -10,
+          "next": "FINAL_UTILITY_UNKNOWN"
+        }
+      ]
+    }
+  ],
+  "final_nodes": [
+    {
+      "id": "FINAL_OK",
+      "label": "Project Characteristics OK",
+      "sentiment": "positive"
+    },
+    {
+      "id": "FINAL_SITE_CONSTRAINTS",
+      "label": "Significant Site Constraints",
+      "sentiment": "negative"
+    },
+    {
+      "id": "FINAL_UTILITY_UNKNOWN",
+      "label": "Utility Unknown",
+      "sentiment": "negative"
+    }
+  ]
+}

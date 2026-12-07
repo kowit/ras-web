@@ -1,0 +1,338 @@
+{
+  "flow_id": "cd_review_v1",
+  "title": "Construction Documents Review v1",
+  "start_node": "package_complete",
+  "nodes": [
+    {
+      "id": "package_complete",
+      "prompt": "Is the CD package complete (drawings, specs, addenda, exhibits)?",
+      "input_type": "choice",
+      "options": [
+        { "value": "YES", "label": "Yes", "score": 0, "next": "bond_included" },
+        {
+          "value": "NO",
+          "label": "No - exhibits or documents missing",
+          "score": -10,
+          "next": "FINAL_PACKAGE_INCOMPLETE"
+        }
+      ]
+    },
+    {
+      "id": "bond_included",
+      "prompt": "Is Performance & Payment Bond or Subguard insurance included?",
+      "input_type": "choice",
+      "options": [
+        { "value": "YES", "label": "Yes", "score": 0, "next": "insurance_ok" },
+        {
+          "value": "NO",
+          "label": "No",
+          "score": -10,
+          "next": "owner_gc_related"
+        }
+      ]
+    },
+    {
+      "id": "insurance_ok",
+      "prompt": "Are insurance limits and certificates included and acceptable?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "YES",
+          "label": "Yes",
+          "score": 0,
+          "next": "contract_version"
+        },
+        {
+          "value": "NO",
+          "label": "No - insurance missing or insufficient",
+          "score": -10,
+          "next": "FINAL_INSURANCE_ISSUE"
+        }
+      ]
+    },
+    {
+      "id": "owner_gc_related",
+      "prompt": "Are the Owner and General Contractor related or self-performing?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "YES",
+          "label": "Yes - related",
+          "score": -20,
+          "next": "FINAL_RELATED_OWNER_GC"
+        },
+        {
+          "value": "NO",
+          "label": "No - independent",
+          "score": 0,
+          "next": "contract_version"
+        }
+      ]
+    },
+    {
+      "id": "contract_version",
+      "prompt": "Contract version status",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "DRAFT",
+          "label": "Draft",
+          "score": -10,
+          "next": "clauses_review"
+        },
+        {
+          "value": "READY",
+          "label": "Ready for signature",
+          "score": -5,
+          "next": "clauses_review"
+        },
+        {
+          "value": "FINAL",
+          "label": "Final",
+          "score": 0,
+          "next": "clauses_review"
+        }
+      ]
+    },
+    {
+      "id": "clauses_review",
+      "prompt": "Review Contract Language & Clauses (payment, retention, schedule, dispute resolution, bonding)",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "ALL_ADDRESSED",
+          "label": "All industry clauses addressed",
+          "score": 0,
+          "next": "bidding_documents"
+        },
+        {
+          "value": "MISSING_CLAUSES",
+          "label": "Missing important clauses",
+          "score": -10,
+          "next": "bidding_documents"
+        },
+        {
+          "value": "NON_INDUSTRY",
+          "label": "Non-industry or proprietary terms",
+          "score": -10,
+          "next": "bidding_documents"
+        },
+        {
+          "value": "UNCOORDINATED",
+          "label": "Uncoordinated/conflicting language",
+          "score": -20,
+          "next": "bidding_documents"
+        }
+      ]
+    },
+    {
+      "id": "bidding_documents",
+      "prompt": "Are bidding documents, instructions, and addenda clear and coordinated?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "YES",
+          "label": "Yes",
+          "score": 0,
+          "next": "site_requirements"
+        },
+        {
+          "value": "NO",
+          "label": "No - addenda or bidding items unclear",
+          "score": -10,
+          "next": "FINAL_BIDDING_ISSUE"
+        }
+      ]
+    },
+    {
+      "id": "site_requirements",
+      "prompt": "Are site logistics, phasing, and existing utilities addressed?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "YES",
+          "label": "Yes",
+          "score": 0,
+          "next": "geotech_review"
+        },
+        {
+          "value": "NO",
+          "label": "No - site constraints not addressed",
+          "score": -5,
+          "next": "geotech_review"
+        }
+      ]
+    },
+    {
+      "id": "geotech_review",
+      "prompt": "Are geotechnical reports included and coordinated with drawings?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "YES",
+          "label": "Yes",
+          "score": 0,
+          "next": "specs_coordination"
+        },
+        {
+          "value": "NO",
+          "label": "No - missing or conflict with drawings",
+          "score": -10,
+          "next": "specs_coordination"
+        }
+      ]
+    },
+    {
+      "id": "specs_coordination",
+      "prompt": "Are specifications coordinated with drawings (no conflicts between spec and drawings)?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "YES",
+          "label": "Yes - coordinated",
+          "score": 0,
+          "next": "submittal_requirements"
+        },
+        {
+          "value": "NO",
+          "label": "No - conflicts found",
+          "score": -10,
+          "next": "submittal_requirements"
+        }
+      ]
+    },
+    {
+      "id": "submittal_requirements",
+      "prompt": "Are submittal and shop drawing requirements adequately specified?",
+      "input_type": "choice",
+      "options": [
+        { "value": "YES", "label": "Yes", "score": 0, "next": "contract_type" },
+        {
+          "value": "NO",
+          "label": "No - submittals unclear",
+          "score": -5,
+          "next": "contract_type"
+        }
+      ]
+    },
+    {
+      "id": "contract_type",
+      "prompt": "Contract Type",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "COST_PLUS_GMP",
+          "label": "Cost Plus GMP / Design Build GMP",
+          "score": 0,
+          "next": "contract_form"
+        },
+        {
+          "value": "LUMP_SUM",
+          "label": "Lump Sum",
+          "score": -2,
+          "next": "contract_form"
+        },
+        {
+          "value": "CM_AT_RISK",
+          "label": "CM at Risk",
+          "score": -4,
+          "next": "contract_form"
+        },
+        {
+          "value": "OWNER_AS_GC",
+          "label": "Owner as GC",
+          "score": -8,
+          "next": "contract_form"
+        },
+        {
+          "value": "COST_PLUS_NO_GMP",
+          "label": "Cost Plus no GMP",
+          "score": -10,
+          "next": "contract_form"
+        }
+      ]
+    },
+    {
+      "id": "contract_form",
+      "prompt": "Determine contract form",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "AIA_SERIES",
+          "label": "AIA Series",
+          "score": 0,
+          "next": "executed"
+        },
+        {
+          "value": "PROPRIETARY",
+          "label": "Proprietary",
+          "score": -10,
+          "next": "executed"
+        }
+      ]
+    },
+    {
+      "id": "executed",
+      "prompt": "Is the contract executed?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "YES",
+          "label": "Yes - executed",
+          "score": 0,
+          "next": "FINAL_REVIEW_COMPLETE"
+        },
+        {
+          "value": "NO",
+          "label": "No - not executed",
+          "score": -20,
+          "next": "FINAL_NOT_EXECUTED"
+        }
+      ]
+    }
+  ],
+  "final_nodes": [
+    {
+      "id": "FINAL_PACKAGE_INCOMPLETE",
+      "label": "Package Incomplete - Stop Review",
+      "recommended_action": "Gather missing exhibits and resubmit",
+      "score": -10,
+      "sentiment": "negative"
+    },
+    {
+      "id": "FINAL_INSURANCE_ISSUE",
+      "label": "Insurance Issue",
+      "recommended_action": "Resolve insurance requirements before proceeding",
+      "score": -10,
+      "sentiment": "negative"
+    },
+    {
+      "id": "FINAL_RELATED_OWNER_GC",
+      "label": "Related Owner/GC - High Risk",
+      "recommended_action": "Escalate review - potential conflict of interest",
+      "score": -20,
+      "sentiment": "negative"
+    },
+    {
+      "id": "FINAL_BIDDING_ISSUE",
+      "label": "Bidding Document Issue",
+      "recommended_action": "Clarify bidding documents and reissue addenda",
+      "score": -10,
+      "sentiment": "negative"
+    },
+    {
+      "id": "FINAL_NOT_EXECUTED",
+      "label": "Contract Not Executed",
+      "recommended_action": "Obtain executed contract before proceeding",
+      "score": -20,
+      "sentiment": "negative"
+    },
+    {
+      "id": "FINAL_REVIEW_COMPLETE",
+      "label": "Review Complete - Proceed",
+      "recommended_action": "Proceed with procurement",
+      "score": 0,
+      "sentiment": "positive"
+    }
+  ]
+}

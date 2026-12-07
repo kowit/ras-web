@@ -1,0 +1,192 @@
+{
+  "flow_id": "schedule_review_v1",
+  "title": "Schedule Review Module v1",
+  "start_node": "coordinated",
+  "nodes": [
+    {
+      "id": "coordinated",
+      "prompt": "Is the project duration coordinated with the contract language?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "COORDINATED",
+          "label": "Coordinated",
+          "score": 0,
+          "next": "duration_feasible"
+        },
+        {
+          "value": "UNCOORDINATED",
+          "label": "Uncoordinated",
+          "score": -10,
+          "next": "FINAL_SCHEDULE_UNCOORDINATED"
+        }
+      ]
+    },
+    {
+      "id": "duration_feasible",
+      "prompt": "Is the scheduled project duration feasible (e.g., not aggressively short)?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "YES",
+          "label": "Yes - feasible",
+          "score": 0,
+          "next": "critical_path_float"
+        },
+        {
+          "value": "NO",
+          "label": "No - too aggressive",
+          "score": -30,
+          "next": "FINAL_SCHEDULE_INFEASIBLE"
+        }
+      ]
+    },
+    {
+      "id": "critical_path_float",
+      "prompt": "Are the critical path and float realistic?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "YES",
+          "label": "Yes",
+          "score": 0,
+          "next": "monitoring_control"
+        },
+        {
+          "value": "NO",
+          "label": "No - tied to early completion / no float",
+          "score": -10,
+          "next": "monitoring_control"
+        }
+      ]
+    },
+    {
+      "id": "monitoring_control",
+      "prompt": "Is the schedule an effective tool for monitoring & control (activities reasonably short, shop drawing/approval activities included, etc.)?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "YES",
+          "label": "Yes",
+          "score": 0,
+          "next": "schedule_prepared"
+        },
+        {
+          "value": "NO",
+          "label": "No",
+          "score": -10,
+          "next": "schedule_prepared"
+        }
+      ]
+    },
+    {
+      "id": "schedule_prepared",
+      "prompt": "Has a schedule been prepared and submitted for review?",
+      "input_type": "choice",
+      "options": [
+        { "value": "YES", "label": "Yes", "score": 0, "next": "cpm_format" },
+        {
+          "value": "NO",
+          "label": "No",
+          "score": -20,
+          "next": "FINAL_SCHEDULE_MISSING"
+        }
+      ]
+    },
+    {
+      "id": "cpm_format",
+      "prompt": "Is the schedule in a CPM/network (not just a Gantt) format?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "YES",
+          "label": "Yes - CPM format",
+          "score": 0,
+          "next": "ntp"
+        },
+        { "value": "NO", "label": "No - not CPM", "score": -10, "next": "ntp" }
+      ]
+    },
+    {
+      "id": "ntp",
+      "prompt": "Has Notice to Proceed (NTP) been issued?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "NTP_ISSUED",
+          "label": "NTP issued",
+          "score": 0,
+          "next": "tax_credit"
+        },
+        {
+          "value": "NO_NTP",
+          "label": "No NTP issued",
+          "score": -10,
+          "next": "tax_credit"
+        },
+        {
+          "value": "NTP_TIED_TO_PERMITS",
+          "label": "NTP tied to permits/other contract language",
+          "score": -20,
+          "next": "tax_credit"
+        }
+      ]
+    },
+    {
+      "id": "tax_credit",
+      "prompt": "Is this a tax-credit financed project (in-use/service date tied to fiscal years)?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "NO",
+          "label": "No",
+          "score": 0,
+          "next": "FINAL_SCHEDULE_OK"
+        },
+        {
+          "value": "YES",
+          "label": "Yes - tax credit timing risk",
+          "score": -20,
+          "next": "FINAL_SCHEDULE_TAXCREDIT_RISK"
+        }
+      ]
+    }
+  ],
+  "final_nodes": [
+    {
+      "id": "FINAL_SCHEDULE_UNCOORDINATED",
+      "label": "Uncoordinated Schedule - Stop Review",
+      "recommended_action": "Review contract language and align schedule before proceeding",
+      "score": -10,
+      "sentiment": "negative"
+    },
+    {
+      "id": "FINAL_SCHEDULE_INFEASIBLE",
+      "label": "Infeasible Duration - Stop Review",
+      "recommended_action": "Revise schedule to realistic duration; re-evaluate procurement",
+      "score": -30,
+      "sentiment": "negative"
+    },
+    {
+      "id": "FINAL_SCHEDULE_MISSING",
+      "label": "Schedule Missing - Stop Review",
+      "recommended_action": "Prepare and submit a complete schedule (CPM) and resubmit",
+      "score": -20,
+      "sentiment": "negative"
+    },
+    {
+      "id": "FINAL_SCHEDULE_TAXCREDIT_RISK",
+      "label": "Tax-Credit Timing Risk - Elevated",
+      "recommended_action": "Mitigate timing risk with contingency or contract changes",
+      "score": -20,
+      "sentiment": "negative"
+    },
+    {
+      "id": "FINAL_SCHEDULE_OK",
+      "label": "Schedule Reviewed - Proceed",
+      "recommended_action": "Schedule looks acceptable; proceed",
+      "score": 0,
+      "sentiment": "positive"
+    }
+  ]
+}

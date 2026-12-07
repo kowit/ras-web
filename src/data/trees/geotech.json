@@ -1,0 +1,172 @@
+{
+  "flow_id": "geotechnical_review_v1",
+  "title": "Geotechnical Review Module v1",
+  "start_node": "report_provided",
+  "nodes": [
+    {
+      "id": "report_provided",
+      "prompt": "Is a geotechnical report (with borings / CPTs) provided?",
+      "input_type": "choice",
+      "options": [
+        { "value": "YES", "label": "Yes", "score": 0, "next": "borehole_data" },
+        {
+          "value": "NO",
+          "label": "No - report missing",
+          "score": -20,
+          "next": "FINAL_GEOTECH_MISSING"
+        }
+      ]
+    },
+    {
+      "id": "borehole_data",
+      "prompt": "Are sufficient borings/CPTs present and distributed for site conditions?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "YES",
+          "label": "Yes - sufficient",
+          "score": 0,
+          "next": "subsurface_complexity"
+        },
+        {
+          "value": "NO",
+          "label": "No - insufficient data",
+          "score": -15,
+          "next": "subsurface_complexity"
+        }
+      ]
+    },
+    {
+      "id": "subsurface_complexity",
+      "prompt": "Does the report indicate complex subsurface conditions (deep fill, organic soils, karst)?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "NO",
+          "label": "No - conditions simple",
+          "score": 0,
+          "next": "groundwater"
+        },
+        {
+          "value": "YES",
+          "label": "Yes - complex",
+          "score": -15,
+          "next": "groundwater"
+        }
+      ]
+    },
+    {
+      "id": "groundwater",
+      "prompt": "Is groundwater encountered near the foundation level or fluctuating?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "NO",
+          "label": "No groundwater issues",
+          "score": 0,
+          "next": "contamination"
+        },
+        {
+          "value": "YES",
+          "label": "Yes - groundwater present",
+          "score": -10,
+          "next": "contamination"
+        }
+      ]
+    },
+    {
+      "id": "contamination",
+      "prompt": "Does the report or site history indicate potential contamination or regulated fills?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "NO",
+          "label": "No contamination",
+          "score": 0,
+          "next": "seismic"
+        },
+        {
+          "value": "YES",
+          "label": "Yes - contamination or regulated fill",
+          "score": -20,
+          "next": "FINAL_CONTAMINATION_RISK"
+        }
+      ]
+    },
+    {
+      "id": "seismic",
+      "prompt": "Are there seismic or liquefaction concerns identified for the site?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "NO",
+          "label": "No seismic concerns",
+          "score": 0,
+          "next": "recommendation"
+        },
+        {
+          "value": "YES",
+          "label": "Yes - seismic/liquefaction risk",
+          "score": -15,
+          "next": "FINAL_SEISMIC_RISK"
+        }
+      ]
+    },
+    {
+      "id": "recommendation",
+      "prompt": "Does the geotechnical report provide clear foundation and earthwork recommendations?",
+      "input_type": "choice",
+      "options": [
+        {
+          "value": "YES",
+          "label": "Yes - clear recommendations",
+          "score": 0,
+          "next": "FINAL_GEOTECH_OK"
+        },
+        {
+          "value": "NO",
+          "label": "No - recommendations incomplete or ambiguous",
+          "score": -10,
+          "next": "FINAL_REVIEW_REQUIRED"
+        }
+      ]
+    }
+  ],
+  "final_nodes": [
+    {
+      "id": "FINAL_GEOTECH_MISSING",
+      "label": "Geotech Report Missing - Stop Review",
+      "recommended_action": "Obtain a geotechnical investigation and resubmit",
+      "score": -20,
+      "sentiment": "negative"
+    },
+    {
+      "id": "FINAL_CONTAMINATION_RISK",
+      "label": "Contamination Risk - Stop Review",
+      "recommended_action": "Conduct environmental assessment and remediate before proceeding",
+      "score": -20,
+      "sentiment": "negative"
+    },
+    {
+      "id": "FINAL_SEISMIC_RISK",
+      "label": "Seismic / Liquefaction Risk - Elevated",
+      "recommended_action": "Engage geotechnical seismic specialist; consider mitigation",
+      "score": -15,
+      "sentiment": "negative"
+    },
+    {
+      "id": "FINAL_REVIEW_REQUIRED",
+      "label": "Further Review Required",
+      "recommended_action": "Clarify geotechnical recommendations and reassess",
+      "score": -10,
+      "sentiment": "negative"
+    },
+    {
+      "id": "FINAL_GEOTECH_OK",
+      "label": "Geotechnical Reviewed - Proceed",
+      "recommended_action": "Foundations & earthwork guidance adequate; proceed",
+      "score": 0,
+      "sentiment": "positive"
+    }
+  ]
+}
