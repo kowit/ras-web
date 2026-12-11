@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useUiStore } from "@/stores/ui-store";
+import { useAppStore } from "@/stores/app-store-provider";
 import { QUICK_LINKS, SLIDE_INTERVAL_MS, SLIDES } from "./content";
 
 /**
@@ -40,7 +40,7 @@ export const useLandingSlides = () => {
 
 export const useQuickLinks = () => {
   const router = useRouter();
-  const showToast = useUiStore((state) => state.showToast);
+  const showToast = useAppStore((state) => state.showToast);
   return {
     links: QUICK_LINKS.map((label) => ({
       label,

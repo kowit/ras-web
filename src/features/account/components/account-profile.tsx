@@ -4,7 +4,7 @@ import { Panel } from "@/components/ui/panel";
 import { useAccountProfile } from "../hooks";
 
 export function AccountProfile() {
-  const { username } = useAccountProfile();
+  const { email } = useAccountProfile();
   return (
     <Panel>
       <span className="type-micro text-ink-muted">Account</span>
@@ -13,7 +13,7 @@ export function AccountProfile() {
       </p>
       <span className="type-micro text-ink-muted">Signed in as</span>
       <p className="mt-0.5 font-semibold text-[22px] leading-[normal]">
-        {username}
+        {email}
       </p>
     </Panel>
   );

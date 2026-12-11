@@ -5,7 +5,7 @@ import { useProfileForm } from "../hooks";
 import { SettingsCard } from "./settings-card";
 
 export function ProfileDetailsForm() {
-  const { username, email, notice, submit } = useProfileForm();
+  const { email, notice, submit } = useProfileForm();
   return (
     <SettingsCard
       title="Profile details"
@@ -14,12 +14,6 @@ export function ProfileDetailsForm() {
       action={submit}
       notice={notice}
     >
-      <TextField
-        label="Username"
-        value={username}
-        readOnly
-        hint="Your username cannot be changed here."
-      />
       <TextField
         key={email}
         label="Email address"

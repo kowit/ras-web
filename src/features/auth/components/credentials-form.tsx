@@ -10,7 +10,7 @@ type CredentialsFormProps = {
   footer?: ReactNode;
 };
 
-/** The Username and Password form shared by Login and Register. */
+/** The Email address and Password form shared by Login and Register. */
 export function CredentialsForm({
   title,
   passwordAutoComplete,
@@ -24,9 +24,10 @@ export function CredentialsForm({
       {error && <FieldError>{error}</FieldError>}
       <form action={action} noValidate>
         <TextField
-          label="Username"
-          name="username"
-          autoComplete="username"
+          label="Email address"
+          name="email"
+          type="email"
+          autoComplete="email"
           required
         />
         <TextField

@@ -1,25 +1,28 @@
 "use client";
 
-import { useSessionStore } from "@/stores/session-store";
+import { useAppStore } from "@/stores/app-store-provider";
 
 export const useAccountProfile = () => ({
-  username: useSessionStore((state) => state.username) ?? "",
+  email: useAppStore((state) => state.email),
 });
 
 export const useProfileForm = () => {
-  const username = useSessionStore((state) => state.username) ?? "";
-  const email = useSessionStore((state) => state.email);
-  const notice = useSessionStore((state) => state.emailNotice);
-  const saveEmail = useSessionStore((state) => state.saveEmail);
+  const email = useAppStore((state) => state.email);
+  const notice = useAppStore((state) => state.emailNotice);
+  const changeEmail = useAppStore((state) => state.changeEmail);
   return {
-    username,
     email,
     notice,
-    submit: (form: FormData) => saveEmail(String(form.get("email") ?? "")),
+    submit: (form: FormData) =>
+      changeEmail(String(form.get("email") ?? "").trim()),
   };
 };
 
-export const useSecurityForm = () => ({
-  notice: useSessionStore((state) => state.passwordNotice),
-  submit: useSessionStore((state) => state.changePassword),
-});
+export const useSecurityForm = () => {
+  const changePassword = useAppStore((state) => state.changePassword);
+  return {
+    notice: useAppStore((state) => state.passwordNotice),
+    submit: (form: FormData) =>
+      changePassword(String(form.get("newPassword") ?? "")),
+  };
+};

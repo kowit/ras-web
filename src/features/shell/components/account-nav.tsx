@@ -17,7 +17,7 @@ export function AccountNav() {
         ))}
       </nav>
       <span className="hidden md:inline-flex">
-        <LoggedInAs username={nav.username} />
+        <LoggedInAs email={nav.email} />
       </span>
       <span className="hidden md:inline-flex">
         <Button size="sm" onClick={nav.logout}>

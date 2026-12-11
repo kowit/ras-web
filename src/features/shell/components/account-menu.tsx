@@ -19,7 +19,7 @@ export function AccountMenu() {
       className="grid border-line border-b bg-bg px-4 pt-1.5 pb-3 md:hidden"
     >
       <p className="my-2">
-        <LoggedInAs username={nav.username} />
+        <LoggedInAs email={nav.email} />
       </p>
       {nav.items.map((item) => (
         <Link

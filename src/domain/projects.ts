@@ -26,9 +26,6 @@ export const PROJECT_NAME_MAX = 200;
 export const cleanProjectName = (name: string): string =>
   name.trim().slice(0, PROJECT_NAME_MAX);
 
-export const nextProjectId = (projects: Project[]): string =>
-  String(Math.max(0, ...projects.map((project) => Number(project.id))) + 1);
-
 export const createProject = (id: string, name: string): Project => ({
   id,
   name: cleanProjectName(name),

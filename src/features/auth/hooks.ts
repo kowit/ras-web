@@ -1,52 +1,58 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
-import { hasCredentials, loginPath, safeDestination } from "@/domain/session";
-import { useSessionStore } from "@/stores/session-store";
-import { useUiStore } from "@/stores/ui-store";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { hasCredentials, safeDestination } from "@/domain/session";
+import { useAppStore } from "@/stores/app-store-provider";
 
 const field = (form: FormData, name: string): string =>
   String(form.get(name) ?? "");
 
-/** Signs in with any username and password (no API yet), then opens `destination`. */
-const useCredentialsForm = (destination: string, failure: string) => {
+type Authenticate = (email: string, password: string) => Promise<boolean>;
+
+/** Signs in or registers through Supabase, then opens `destination`. */
+const useCredentialsForm = (
+  authenticate: Authenticate,
+  destination: string,
+  failure: string,
+) => {
   const router = useRouter();
-  const signIn = useSessionStore((state) => state.signIn);
   const [error, setError] = useState<string | null>(null);
   return {
     error,
-    submit: (form: FormData) => {
-      const username = field(form, "username");
-      if (!hasCredentials(username, field(form, "password"))) {
-        setError(failure);
-        return;
-      }
-      signIn(username);
+    submit: async (form: FormData) => {
+      const email = field(form, "email").trim();
+      const password = field(form, "password");
+      const ok =
+        hasCredentials(email, password) &&
+        (await authenticate(email, password).catch(() => false));
+      if (!ok) return setError(failure);
       router.push(destination);
+      // Drop pages the router cached while signed out.
+      router.refresh();
     },
   };
 };
 
 export const useLoginForm = () =>
   useCredentialsForm(
+    useAppStore((state) => state.signIn),
     safeDestination(useSearchParams().get("next")),
     "Login failed",
   );
 
 export const useRegisterForm = () =>
-  useCredentialsForm(safeDestination(null), "Register failed");
+  useCredentialsForm(
+    useAppStore((state) => state.register),
+    safeDestination(null),
+    "Register failed",
+  );
 
-/** Workspace pages need a session: visitors are sent to Login and brought back after. */
-export const useSessionGate = () => {
-  const router = useRouter();
-  const pathname = usePathname();
-  const signedIn = useSessionStore((state) => state.username !== null);
-  const ready = useUiStore((state) => state.ready);
-
-  useEffect(() => {
-    if (ready && !signedIn) router.replace(loginPath(pathname));
-  }, [ready, signedIn, pathname, router]);
-
-  return { signedIn };
-};
+/**
+ * Workspace pages render only while someone is signed in. This is not the
+ * guard (the proxy and verifySession are): it keeps a page from drawing
+ * without data for the moment between signing out and leaving it.
+ */
+export const useSessionGate = () => ({
+  signedIn: useAppStore((state) => state.userId !== null),
+});

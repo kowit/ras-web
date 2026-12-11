@@ -4,8 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { cleanProjectName, findProject, type Project } from "@/domain/projects";
 import { useFocusOnChange } from "@/lib/focus";
-import { useProjectsStore } from "@/stores/projects-store";
-import { useUiStore } from "@/stores/ui-store";
+import { useAppStore } from "@/stores/app-store-provider";
 import {
   NAME_REQUIRED,
   projectCountLabel,
@@ -18,7 +17,7 @@ const nameFrom = (form: FormData): string =>
   cleanProjectName(String(form.get("name") ?? ""));
 
 const useProject = (projectId: string): Project => {
-  const project = useProjectsStore((state) =>
+  const project = useAppStore((state) =>
     findProject(state.projects, projectId),
   );
   if (!project) throw new Error(`Project ${projectId} is not in the library.`);
@@ -28,7 +27,7 @@ const useProject = (projectId: string): Project => {
 /** Creates a project and opens its review, as the current app does. */
 export const useNewProjectForm = () => {
   const router = useRouter();
-  const create = useProjectsStore((state) => state.create);
+  const create = useAppStore((state) => state.addProject);
   const [error, setError] = useState<string | null>(null);
   return {
     error,
@@ -43,7 +42,7 @@ export const useNewProjectForm = () => {
 };
 
 export const useProjectLibrary = () => {
-  const projects = useProjectsStore((state) => state.projects);
+  const projects = useAppStore((state) => state.projects);
   return {
     projectIds: projects.map((project) => project.id),
     count: projectCountLabel(projects.length),
@@ -61,8 +60,8 @@ export const useProjectCard = (projectId: string) => {
 
 export const useProjectDetails = (projectId: string) => {
   const project = useProject(projectId);
-  const rename = useProjectsStore((state) => state.rename);
-  const showToast = useUiStore((state) => state.showToast);
+  const rename = useAppStore((state) => state.renameProjectById);
+  const showToast = useAppStore((state) => state.showToast);
   const responses = toSavedResponseViews(project);
   return {
     name: project.name,
