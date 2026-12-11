@@ -11,7 +11,7 @@ export function ProfileDetailsForm() {
       title="Profile details"
       description="Keep your contact information up to date."
       submitLabel="Save email"
-      action={submit}
+      onSubmit={submit}
       notice={notice}
     >
       <TextField

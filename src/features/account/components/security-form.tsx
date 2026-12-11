@@ -11,7 +11,7 @@ export function SecurityForm() {
       title="Security"
       description="Choose a strong password to protect your account."
       submitLabel="Change password"
-      action={submit}
+      onSubmit={submit}
       notice={notice}
       error={error}
     >

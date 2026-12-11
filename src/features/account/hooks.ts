@@ -1,5 +1,6 @@
 "use client";
 
+import { submitForm } from "@/lib/forms";
 import { useAppStore } from "@/stores/app-store-provider";
 
 export const useAccountProfile = () => ({
@@ -13,8 +14,9 @@ export const useProfileForm = () => {
   return {
     email,
     notice,
-    submit: (form: FormData) =>
+    submit: submitForm((form) =>
       changeEmail(String(form.get("email") ?? "").trim()),
+    ),
   };
 };
 
@@ -23,10 +25,14 @@ export const useSecurityForm = () => {
   return {
     notice: useAppStore((state) => state.passwordNotice),
     error: useAppStore((state) => state.passwordError),
-    submit: (form: FormData) =>
-      changePassword({
-        currentPassword: String(form.get("currentPassword") ?? ""),
-        newPassword: String(form.get("newPassword") ?? ""),
-      }),
+    /** Like the current app: the fields keep what was typed after an error and clear after a change. */
+    submit: submitForm(
+      (form) =>
+        changePassword({
+          currentPassword: String(form.get("currentPassword") ?? ""),
+          newPassword: String(form.get("newPassword") ?? ""),
+        }),
+      { clearOnSuccess: true },
+    ),
   };
 };

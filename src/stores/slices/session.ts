@@ -17,7 +17,8 @@ export type SessionSlice = {
   register: (email: string, password: string) => Promise<boolean>;
   signOut: () => Promise<void>;
   changeEmail: (email: string) => Promise<void>;
-  changePassword: (change: PasswordChange) => Promise<void>;
+  /** Resolves to whether the password was changed. */
+  changePassword: (change: PasswordChange) => Promise<boolean>;
   /** Follows the Supabase session: loads the account when someone signs in. */
   followSession: (userId: string | null) => Promise<void>;
 };
@@ -93,6 +94,7 @@ export const createSessionSlice: Slice<SessionSlice> = (set, get) => {
           ? { passwordNotice: PASSWORD_UPDATED }
           : { passwordError: result.error },
       );
+      return result.ok;
     },
     followSession: async (userId) => {
       if (userId) await enter(userId);
