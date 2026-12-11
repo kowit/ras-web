@@ -22,7 +22,11 @@ export const useSecurityForm = () => {
   const changePassword = useAppStore((state) => state.changePassword);
   return {
     notice: useAppStore((state) => state.passwordNotice),
+    error: useAppStore((state) => state.passwordError),
     submit: (form: FormData) =>
-      changePassword(String(form.get("newPassword") ?? "")),
+      changePassword({
+        currentPassword: String(form.get("currentPassword") ?? ""),
+        newPassword: String(form.get("newPassword") ?? ""),
+      }),
   };
 };

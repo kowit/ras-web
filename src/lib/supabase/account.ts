@@ -36,11 +36,6 @@ export const signOut = async (): Promise<void> => {
   await createClient().auth.signOut();
 };
 
-export const changePassword = async (password: string): Promise<boolean> => {
-  const { error } = await createClient().auth.updateUser({ password });
-  return !error;
-};
-
 /**
  * Asks Supabase to change the login email. Supabase may first send a
  * confirmation link; public.users follows once the change goes through.

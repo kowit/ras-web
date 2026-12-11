@@ -1,4 +1,6 @@
+import { PASSWORD_UPDATED, type PasswordChange } from "@/domain/account";
 import * as account from "@/lib/supabase/account";
+import { changePasswordAction } from "@/lib/supabase/account-actions";
 import { addSampleProjectsAction } from "@/lib/supabase/review-actions";
 import type { Slice } from "./types";
 
@@ -8,12 +10,14 @@ export type SessionSlice = {
   email: string;
   emailNotice: string | null;
   passwordNotice: string | null;
+  /** Why the last password change was refused, as the current app words it. */
+  passwordError: string | null;
   /** Each resolves to whether it worked. */
   signIn: (email: string, password: string) => Promise<boolean>;
   register: (email: string, password: string) => Promise<boolean>;
   signOut: () => Promise<void>;
   changeEmail: (email: string) => Promise<void>;
-  changePassword: (newPassword: string) => Promise<void>;
+  changePassword: (change: PasswordChange) => Promise<void>;
   /** Follows the Supabase session: loads the account when someone signs in. */
   followSession: (userId: string | null) => Promise<void>;
 };
@@ -23,6 +27,7 @@ export const SIGNED_OUT = {
   email: "",
   emailNotice: null,
   passwordNotice: null,
+  passwordError: null,
 };
 
 /** Who is signed in, backed by Supabase Auth and public.users. */
@@ -80,9 +85,14 @@ export const createSessionSlice: Slice<SessionSlice> = (set, get) => {
       if (email !== "" && (await account.changeEmail(email)))
         set({ emailNotice: "Account updated." });
     },
-    changePassword: async (newPassword) => {
-      if (newPassword === "" || (await account.changePassword(newPassword)))
-        set({ passwordNotice: "Password updated." });
+    changePassword: async (change) => {
+      set({ passwordNotice: null, passwordError: null });
+      const result = await changePasswordAction(change);
+      set(
+        result.ok
+          ? { passwordNotice: PASSWORD_UPDATED }
+          : { passwordError: result.error },
+      );
     },
     followSession: async (userId) => {
       if (userId) await enter(userId);

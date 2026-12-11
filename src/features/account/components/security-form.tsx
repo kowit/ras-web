@@ -5,7 +5,7 @@ import { useSecurityForm } from "../hooks";
 import { SettingsCard } from "./settings-card";
 
 export function SecurityForm() {
-  const { notice, submit } = useSecurityForm();
+  const { notice, error, submit } = useSecurityForm();
   return (
     <SettingsCard
       title="Security"
@@ -13,6 +13,7 @@ export function SecurityForm() {
       submitLabel="Change password"
       action={submit}
       notice={notice}
+      error={error}
     >
       <TextField
         label="Current password"

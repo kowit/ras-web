@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
-import { FieldSuccess } from "@/components/ui/text-field";
+import { FieldError, FieldSuccess } from "@/components/ui/text-field";
 
 type SettingsCardProps = {
   title: string;
@@ -9,6 +9,8 @@ type SettingsCardProps = {
   submitLabel: string;
   action: (form: FormData) => void;
   notice: string | null;
+  /** Why the action was refused, if it was. */
+  error?: string | null;
   children: ReactNode;
 };
 
@@ -19,6 +21,7 @@ export function SettingsCard({
   submitLabel,
   action,
   notice,
+  error,
   children,
 }: SettingsCardProps) {
   return (
@@ -30,6 +33,7 @@ export function SettingsCard({
         <Button type="submit">{submitLabel}</Button>
       </form>
       {notice && <FieldSuccess>{notice}</FieldSuccess>}
+      {error && <FieldError>{error}</FieldError>}
     </Panel>
   );
 }
