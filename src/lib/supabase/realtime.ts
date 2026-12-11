@@ -58,30 +58,47 @@ export const watchProjects = (
       const change = read(payload);
       if (change) onChange(change);
     };
-  const channel = supabase
-    .channel(`projects:${userId}`)
-    .on(
-      "postgres_changes",
-      {
-        event: "*",
-        schema: "public",
-        table: "projects",
-        filter: `owner_id=eq.${userId}`,
-      },
-      forward(fromProjects),
-    )
-    .on(
-      "postgres_changes",
-      { event: "INSERT", schema: "public", table: "project_modules" },
-      forward(fromModules),
-    )
-    .on(
-      "postgres_changes",
-      { event: "UPDATE", schema: "public", table: "project_modules" },
-      forward(fromModules),
-    )
-    .subscribe();
+  const join = () =>
+    supabase
+      .channel(`projects:${userId}:${crypto.randomUUID()}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "projects",
+          filter: `owner_id=eq.${userId}`,
+        },
+        forward(fromProjects),
+      )
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "project_modules" },
+        forward(fromModules),
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "project_modules" },
+        forward(fromModules),
+      )
+      .subscribe();
+
+  // Join only once the user's token is on the realtime connection: a channel
+  // joined with the bare publishable key receives no rows under RLS, even
+  // after the token arrives.
+  let stopped = false;
+  let channel: ReturnType<typeof join> | null = null;
+  supabase.auth
+    .getSession()
+    .then(({ data }) => supabase.realtime.setAuth(data.session?.access_token))
+    .then(() => {
+      if (!stopped) channel = join();
+    })
+    .catch((error: unknown) =>
+      console.error("Could not start live updates", error),
+    );
   return () => {
-    supabase.removeChannel(channel);
+    stopped = true;
+    if (channel) supabase.removeChannel(channel);
   };
 };
