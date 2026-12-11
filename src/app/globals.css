@@ -30,6 +30,9 @@
   --danger: light-dark(#c8001e, #ff6b6b);
   --danger-subtle: light-dark(#fdeaea, #2a0b10);
   --on-danger: light-dark(#ffffff, #1a0000);
+  /* Test data mode: an orange strip, as payment dashboards use. */
+  --test: light-dark(#c2410c, #fb923c);
+  --on-test: light-dark(#ffffff, #1a0a00);
 }
 
 :root[data-theme="light"] {
@@ -65,6 +68,8 @@
   --color-danger: var(--danger);
   --color-danger-subtle: var(--danger-subtle);
   --color-on-danger: var(--on-danger);
+  --color-test: var(--test);
+  --color-on-test: var(--on-test);
 
   --font-sans:
     var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
