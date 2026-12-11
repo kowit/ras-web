@@ -16,7 +16,9 @@ export type ProjectsRepository = {
 const liveProjects: ProjectsRepository = {
   list: supabaseProjects.fetchProjects,
   insert: supabaseProjects.insertProject,
-  update: supabaseProjects.updateProject,
+  // Live review results are saved by the server actions; only the name is
+  // written from the browser.
+  update: supabaseProjects.saveProjectName,
 };
 
 export const projectsRepository = (mode: DataMode): ProjectsRepository =>

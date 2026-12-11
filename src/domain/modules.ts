@@ -34,3 +34,6 @@ export const moduleLabel = (key: ModuleKey): string => MODULE_LABELS[key];
 
 export const moduleIndex = (key: ModuleKey): number =>
   MODULE_ORDER.indexOf(key);
+
+export const isModuleKey = (value: unknown): value is ModuleKey =>
+  MODULE_ORDER.some((key) => key === value);

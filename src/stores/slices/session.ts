@@ -1,6 +1,5 @@
-import { seedProjects } from "@/data/seed-projects";
 import * as account from "@/lib/supabase/account";
-import { insertSampleProjects } from "@/lib/supabase/projects";
+import { addSampleProjectsAction } from "@/lib/supabase/review-actions";
 import type { Slice } from "./types";
 
 export type SessionSlice = {
@@ -66,7 +65,8 @@ export const createSessionSlice: Slice<SessionSlice> = (set, get) => {
     register: async (email, password) => {
       const userId = await account.signUp(email, password);
       if (!userId) return false;
-      await insertSampleProjects(seedProjects());
+      const samples = await addSampleProjectsAction();
+      if (!samples.ok) console.error("Could not add the sample projects");
       // Load again even if the sign-in event loaded first, before the samples were in.
       await get().loadProjects();
       await enter(userId);

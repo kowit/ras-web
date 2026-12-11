@@ -24,7 +24,7 @@ export type AppStore = ReturnType<typeof createAppStore>;
  * It starts from the server's verified session, so the first paint is right.
  * The browser keeps the theme and unsaved review answers.
  */
-export const createAppStore = ({ user, projects }: InitialSession) =>
+export const createAppStore = ({ user, projects, syncedAt }: InitialSession) =>
   createStore<AppState>()(
     persist(
       (...args) => ({
@@ -37,6 +37,7 @@ export const createAppStore = ({ user, projects }: InitialSession) =>
         userId: user?.userId ?? null,
         email: user?.email ?? "",
         projects,
+        syncedAt,
       }),
       {
         ...savedInBrowser("app", ({ theme, flows, failures }: AppState) => ({

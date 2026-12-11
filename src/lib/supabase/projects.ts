@@ -1,46 +1,58 @@
 import type { Project } from "@/domain/projects";
 import { createClient } from "./client";
-import {
-  PROJECT_COLUMNS,
-  type ProjectRow,
-  toProject,
-  toProjectRow,
-  toSampleRows,
-} from "./rows";
+import { PROJECT_COLUMNS, type ProjectRow, toProject } from "./rows";
+
+/**
+ * The browser's reads and its two direct writes (create, rename). Review
+ * results are saved only by the server: see review-actions.ts.
+ */
+
+export type ProjectRecord = { project: Project; updatedAt: string };
+
+const toRecord = (row: ProjectRow): ProjectRecord => ({
+  project: toProject(row),
+  updatedAt: row.updated_at,
+});
 
 /** The signed-in user's projects, newest first. RLS limits the rows to theirs. */
-export const fetchProjects = async (): Promise<Project[]> => {
+export const fetchProjectRecords = async (): Promise<ProjectRecord[]> => {
   const { data, error } = await createClient()
     .from("projects")
     .select(PROJECT_COLUMNS)
     .order("created_at", { ascending: false })
     .returns<ProjectRow[]>();
   if (error) throw error;
-  return data.map(toProject);
+  return data.map(toRecord);
+};
+
+export const fetchProjects = async (): Promise<Project[]> =>
+  (await fetchProjectRecords()).map((record) => record.project);
+
+/** One project as the database holds it now, or null when it is gone. */
+export const fetchProjectRecord = async (
+  id: string,
+): Promise<ProjectRecord | null> => {
+  const { data, error } = await createClient()
+    .from("projects")
+    .select(PROJECT_COLUMNS)
+    .eq("id", id)
+    .returns<ProjectRow[]>()
+    .maybeSingle();
+  if (error) throw error;
+  return data ? toRecord(data) : null;
 };
 
 export const insertProject = async (project: Project): Promise<void> => {
   const { error } = await createClient()
     .from("projects")
-    .insert(toProjectRow(project));
+    .insert({ id: project.id, name: project.name });
   if (error) throw error;
 };
 
-/** Gives a new account the sample projects, in the samples' order. */
-export const insertSampleProjects = async (
-  projects: Project[],
-): Promise<void> => {
+export const saveProjectName = async (project: Project): Promise<void> => {
   const { error } = await createClient()
     .from("projects")
-    .insert(toSampleRows(projects, Date.now()));
-  if (error) throw error;
-};
-
-export const updateProject = async (project: Project): Promise<void> => {
-  const { id, ...changes } = toProjectRow(project);
-  const { error } = await createClient()
-    .from("projects")
-    .update(changes)
-    .eq("id", id);
+    .update({ name: project.name })
+    .eq("id", project.id);
   if (error) throw error;
 };

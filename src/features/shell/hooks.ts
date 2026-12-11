@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { watchSignedInUser } from "@/lib/supabase/account";
+import { watchProjects } from "@/lib/supabase/realtime";
 import { useAppStore, useAppStoreApi } from "@/stores/app-store-provider";
 import { accountNavItems, guestNavItems, homeHref, themeLabel } from "./model";
 
@@ -51,6 +52,21 @@ export const useToast = () => useAppStore((state) => state.toast);
  */
 export const useStoreHydration = () => {
   const store = useAppStoreApi();
+  const userId = useAppStore((state) => state.userId);
+
+  /** Live updates: other tabs and devices change what this one shows. */
+  useEffect(() => {
+    if (!userId) return;
+    return watchProjects(userId, ({ projectId, updatedAt }) =>
+      store
+        .getState()
+        .refreshProject(projectId, updatedAt)
+        .catch((error: unknown) =>
+          console.error("Could not refresh the project", error),
+        ),
+    );
+  }, [store, userId]);
+
   useEffect(() => {
     store.persist.rehydrate();
     return watchSignedInUser((userId) =>

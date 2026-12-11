@@ -94,3 +94,12 @@ export const completeProject = (project: Project): Project => ({
   score: preliminaryScore(project),
   draft: null,
 });
+
+/** Puts a project from the database in the list: in its place, or first when new. */
+export const upsertProject = (projects: Project[], next: Project): Project[] =>
+  findProject(projects, next.id)
+    ? replaceProject(projects, next)
+    : [next, ...projects];
+
+export const removeProject = (projects: Project[], id: string): Project[] =>
+  projects.filter((project) => project.id !== id);

@@ -5,6 +5,7 @@ import {
   PROJECT_COLUMNS,
   type ProjectRow,
   toProject,
+  toSyncedAt,
 } from "./rows";
 import { createClient } from "./server";
 
@@ -30,7 +31,7 @@ export const verifySession = cache(async (): Promise<string> => {
 /** What the browser store starts with, so the first paint already shows the user. */
 export const loadInitialSession = cache(async (): Promise<InitialSession> => {
   const userId = await currentUserId();
-  if (!userId) return { user: null, projects: [] };
+  if (!userId) return { user: null, projects: [], syncedAt: {} };
 
   const supabase = await createClient();
   const [user, projects] = await Promise.all([
@@ -41,8 +42,10 @@ export const loadInitialSession = cache(async (): Promise<InitialSession> => {
       .order("created_at", { ascending: false })
       .returns<ProjectRow[]>(),
   ]);
+  const rows = projects.data ?? [];
   return {
     user: { userId, email: user.data?.email ?? "" },
-    projects: (projects.data ?? []).map(toProject),
+    projects: rows.map(toProject),
+    syncedAt: toSyncedAt(rows),
   };
 });

@@ -4,10 +4,11 @@ import {
   startFlow,
   toggleSelection,
 } from "@/domain/decision-tree/engine";
+import { toChoices } from "@/domain/decision-tree/replay";
 import { treeFor } from "@/domain/decision-tree/trees";
 import type { Flow } from "@/domain/decision-tree/types";
 import type { ModuleKey } from "@/domain/modules";
-import { completeProject, findProject } from "@/domain/projects";
+import { completeProject, findProject, type Project } from "@/domain/projects";
 import {
   currentModuleKey,
   flowInProgress,
@@ -15,6 +16,14 @@ import {
   saveProgress,
   submitModule,
 } from "@/domain/review";
+import { without } from "@/lib/records";
+import {
+  type ActionResult,
+  completeReviewAction,
+  saveDraftAction,
+  submitModuleAction,
+} from "@/lib/supabase/review-actions";
+import { SAVE_FAILED } from "./projects";
 import type { Slice } from "./types";
 
 export type ReviewSlice = {
@@ -22,6 +31,8 @@ export type ReviewSlice = {
   flows: Record<string, Flow>;
   /** Projects whose current module returned a decision that is not acceptable. */
   failures: Record<string, ModuleKey>;
+  /** Projects with a save on its way to the server. */
+  saving: Record<string, boolean>;
   confirmingSubmit: boolean;
   selectAnswer: (projectId: string, value: string) => void;
   nextQuestion: (projectId: string) => void;
@@ -35,12 +46,6 @@ export type ReviewSlice = {
   completeReview: (projectId: string) => void;
   dismissFailure: (projectId: string) => void;
 };
-
-const without = <T>(
-  record: Record<string, T>,
-  key: string,
-): Record<string, T> =>
-  Object.fromEntries(Object.entries(record).filter(([id]) => id !== key));
 
 export const createReviewSlice: Slice<ReviewSlice> = (set, get) => {
   const projectById = (projectId: string) =>
@@ -59,9 +64,58 @@ export const createReviewSlice: Slice<ReviewSlice> = (set, get) => {
     }));
   };
 
+  /**
+   * The screen moves on at once with the same domain rules the server uses.
+   * The server then recomputes and saves; what it returns replaces the
+   * project. If the save fails, the screen goes back to where it was, the
+   * project is read again from the database, and "Save failed" shows.
+   */
+  const confirm = (
+    before: Project,
+    unsaved: Flow | undefined,
+    save: Promise<ActionResult>,
+  ) => {
+    const id = before.id;
+    set(({ saving }) => ({ saving: { ...saving, [id]: true } }));
+    const undo = () => {
+      set(({ projects, flows, failures }) => ({
+        projects: projects.map((project) =>
+          project.id === id ? before : project,
+        ),
+        flows: unsaved ? { ...flows, [id]: unsaved } : flows,
+        failures: without(failures, id),
+      }));
+      get().showToast(SAVE_FAILED);
+      return get().refreshProject(id);
+    };
+    return save
+      .then((result) => {
+        if (!result.ok) {
+          console.error("Could not save", result.error);
+          return undo();
+        }
+        get().applyRecord(result);
+        if (result.outcome !== null) {
+          const moduleKey = currentModuleKey(before);
+          set(({ failures }) => ({
+            failures:
+              result.outcome === "failed"
+                ? { ...failures, [id]: moduleKey }
+                : without(failures, id),
+          }));
+        }
+      })
+      .catch((error: unknown) => {
+        console.error("Could not save", error);
+        return undo();
+      })
+      .finally(() => set(({ saving }) => ({ saving: without(saving, id) })));
+  };
+
   return {
     flows: {},
     failures: {},
+    saving: {},
     confirmingSubmit: false,
     selectAnswer: (projectId, value) =>
       change(projectId, (flow) => toggleSelection(flow, value)),
@@ -75,7 +129,8 @@ export const createReviewSlice: Slice<ReviewSlice> = (set, get) => {
     submitCurrentModule: (projectId) => {
       const project = projectById(projectId);
       if (!project) return null;
-      const flow = flowInProgress(project, get().flows[projectId]);
+      const unsaved = get().flows[projectId];
+      const flow = flowInProgress(project, unsaved);
       const moduleKey = currentModuleKey(project);
       const result = submitModule(project, moduleKey, flow);
       get().putProject(result.project);
@@ -87,18 +142,34 @@ export const createReviewSlice: Slice<ReviewSlice> = (set, get) => {
             ? { ...failures, [projectId]: moduleKey }
             : failures,
       }));
+      confirm(
+        project,
+        unsaved,
+        submitModuleAction(projectId, moduleKey, toChoices(flow.history)),
+      );
       return result.outcome;
     },
     saveAndExit: (projectId) => {
       const project = projectById(projectId);
       if (!project) return;
-      const flow = flowInProgress(project, get().flows[projectId]);
-      get().putProject(saveProgress(project, currentModuleKey(project), flow));
+      const unsaved = get().flows[projectId];
+      const flow = flowInProgress(project, unsaved);
+      const moduleKey = currentModuleKey(project);
+      get().putProject(saveProgress(project, moduleKey, flow));
       set(({ flows }) => ({ flows: without(flows, projectId) }));
+      if (flow.history.length > 0) {
+        confirm(
+          project,
+          unsaved,
+          saveDraftAction(projectId, moduleKey, toChoices(flow.history)),
+        );
+      }
     },
     completeReview: (projectId) => {
       const project = projectById(projectId);
-      if (project) get().putProject(completeProject(project));
+      if (!project) return;
+      get().putProject(completeProject(project));
+      confirm(project, undefined, completeReviewAction(projectId));
     },
     dismissFailure: (projectId) =>
       set(({ failures }) => ({ failures: without(failures, projectId) })),
