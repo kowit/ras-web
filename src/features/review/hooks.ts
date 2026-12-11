@@ -2,9 +2,12 @@
 
 import { useParams, useRouter } from "next/navigation";
 import type { KeyboardEvent } from "react";
+import { csvFileName, summaryCsv } from "@/domain/csv";
+import { treeFor } from "@/domain/decision-tree/trees";
 import { DOCUMENTS } from "@/domain/documents";
 import { findProject, type Project } from "@/domain/projects";
 import { currentModuleKey, flowInProgress } from "@/domain/review";
+import { downloadText } from "@/lib/download";
 import { focusById, useFocusOnChange } from "@/lib/focus";
 import { useIsWide } from "@/lib/media";
 import { useAppStore } from "@/stores/app-store-provider";
@@ -25,8 +28,6 @@ import {
 
 const PROJECTS_PATH = "/projects";
 export const DOCUMENTS_BUTTON_ID = "documents-button";
-const CSV_MESSAGE =
-  "Export CSV downloads this summary as a CSV file in the app";
 
 const useProjectId = (): string => useParams<{ projectId: string }>().projectId;
 
@@ -125,12 +126,17 @@ export const useModuleSummary = () => {
   const restart = useAppStore((state) => state.restartModule);
   const previous = useAppStore((state) => state.previousQuestion);
   const askToSubmit = useAppStore((state) => state.askToSubmit);
-  const showToast = useAppStore((state) => state.showToast);
   const view = toSummaryView(moduleKey, flow);
   return {
     ...view,
     headingRef: useFocusOnChange<HTMLHeadingElement>(view.key, true),
-    exportCsv: () => showToast(CSV_MESSAGE),
+    exportCsv: () => {
+      const tree = treeFor(moduleKey);
+      downloadText(
+        summaryCsv(tree, flow.history),
+        csvFileName(tree, Date.now()),
+      );
+    },
     restart: () => restart(projectId),
     backToQuestions: () => previous(projectId),
     askToSubmit,
