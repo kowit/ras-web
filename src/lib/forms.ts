@@ -6,7 +6,7 @@ import type { FormEvent } from "react";
  */
 export const submitForm =
   (
-    handle: (form: FormData) => Promise<boolean | void>,
+    handle: (form: FormData) => Promise<unknown>,
     { clearOnSuccess = false } = {},
   ) =>
   (event: FormEvent<HTMLFormElement>) => {

@@ -22,7 +22,7 @@ export type AppStore = ReturnType<typeof createAppStore>;
  * The one client store, made once per request on the server and once in the
  * browser (see AppStoreProvider), so no user's data is ever shared.
  * It starts from the server's verified session, so the first paint is right.
- * The browser keeps the theme and unsaved review answers.
+ * The browser keeps the theme, unsaved review answers and the library layout.
  */
 export const createAppStore = ({ user, projects, syncedAt }: InitialSession) =>
   createStore<AppState>()(
@@ -40,11 +40,15 @@ export const createAppStore = ({ user, projects, syncedAt }: InitialSession) =>
         syncedAt,
       }),
       {
-        ...savedInBrowser("app", ({ theme, flows, failures }: AppState) => ({
-          theme,
-          flows,
-          failures,
-        })),
+        ...savedInBrowser(
+          "app",
+          ({ theme, flows, failures, projectLayout }: AppState) => ({
+            theme,
+            flows,
+            failures,
+            projectLayout,
+          }),
+        ),
         onRehydrateStorage: () => (state) =>
           applyTheme(state?.theme ?? "system"),
       },

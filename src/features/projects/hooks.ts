@@ -6,10 +6,12 @@ import { cleanProjectName, findProject, type Project } from "@/domain/projects";
 import { useFocusOnChange } from "@/lib/focus";
 import { useAppStore } from "@/stores/app-store-provider";
 import {
+  LAYOUTS,
   NAME_REQUIRED,
   projectCountLabel,
   projectHref,
   toProjectCardView,
+  toProjectRowView,
   toSavedResponseViews,
 } from "./model";
 
@@ -47,6 +49,27 @@ export const useProjectLibrary = () => {
     projectIds: projects.map((project) => project.id),
     count: projectCountLabel(projects.length),
     isEmpty: projects.length === 0,
+    layout: useAppStore((state) => state.projectLayout),
+  };
+};
+
+/** The Grid / List switch: which layout is on, and how to pick one. */
+export const useLayoutSwitch = () => {
+  const layout = useAppStore((state) => state.projectLayout);
+  const setLayout = useAppStore((state) => state.setProjectLayout);
+  return LAYOUTS.map((option) => ({
+    ...option,
+    pressed: option.value === layout,
+    select: () => setLayout(option.value),
+  }));
+};
+
+export const useProjectRow = (projectId: string) => {
+  const router = useRouter();
+  const updatedAt = useAppStore((state) => state.syncedAt[projectId]);
+  return {
+    ...toProjectRowView(useProject(projectId), updatedAt),
+    open: () => router.push(projectHref(projectId)),
   };
 };
 

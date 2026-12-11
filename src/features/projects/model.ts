@@ -8,7 +8,7 @@ import {
   savedModuleCount,
 } from "@/domain/projects";
 import { questionName } from "@/domain/terminology";
-import { formatScore } from "@/lib/format";
+import { formatDate, formatScore } from "@/lib/format";
 
 const STATUS: Record<
   ProjectStatus,
@@ -58,6 +58,21 @@ export const toProjectCardView = (project: Project) => {
     },
   };
 };
+
+/** A row of the List layout: the card's facts, one column each. */
+export const toProjectRowView = (project: Project, updatedAt?: string) => ({
+  ...toProjectCardView(project),
+  score:
+    project.status === "completed" && project.score !== null
+      ? formatScore(project.score)
+      : null,
+  updated: updatedAt ? formatDate(updatedAt) : null,
+});
+
+export const LAYOUTS = [
+  { value: "grid", label: "Grid" },
+  { value: "list", label: "List" },
+] as const;
 
 export type SavedResponseView = {
   key: string;
