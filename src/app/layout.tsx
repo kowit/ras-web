@@ -1,6 +1,8 @@
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { PROJECT_LAYOUT_COOKIE, parseProjectLayout } from "@/domain/layout";
 import { SiteFooter } from "@/features/shell/components/site-footer";
 import { SiteHeader } from "@/features/shell/components/site-header";
 import { MAIN_ID, SkipLink } from "@/features/shell/components/skip-link";
@@ -17,11 +19,17 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const initial = await loadInitialSession();
+  const [initial, cookieStore] = await Promise.all([
+    loadInitialSession(),
+    cookies(),
+  ]);
+  const projectLayout = parseProjectLayout(
+    cookieStore.get(PROJECT_LAYOUT_COOKIE)?.value,
+  );
   return (
     <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <body>
-        <AppStoreProvider initial={initial}>
+        <AppStoreProvider initial={initial} projectLayout={projectLayout}>
           <StoreHydration />
           <SkipLink />
           <SiteHeader />

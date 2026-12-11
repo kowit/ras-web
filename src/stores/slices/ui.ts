@@ -1,9 +1,8 @@
+import { PROJECT_LAYOUT_COOKIE, type ProjectLayout } from "@/domain/layout";
+import { saveSetting } from "@/lib/cookies";
 import type { Slice } from "./types";
 
 const TOAST_MS = 2600;
-
-/** How My Projects lays out the library. */
-export type ProjectLayout = "grid" | "list";
 
 export type UiSlice = {
   toast: string | null;
@@ -22,7 +21,10 @@ export const createUiSlice: Slice<UiSlice> = (set) => {
     toast: null,
     menuOpen: false,
     projectLayout: "grid",
-    setProjectLayout: (projectLayout) => set({ projectLayout }),
+    setProjectLayout: (projectLayout) => {
+      saveSetting(PROJECT_LAYOUT_COOKIE, projectLayout);
+      set({ projectLayout });
+    },
     showToast: (message) => {
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => set({ toast: null }), TOAST_MS);

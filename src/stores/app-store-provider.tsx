@@ -2,6 +2,7 @@
 
 import { createContext, type ReactNode, useContext, useState } from "react";
 import { useStore } from "zustand";
+import type { ProjectLayout } from "@/domain/layout";
 import type { InitialSession } from "@/lib/supabase/rows";
 import { type AppState, type AppStore, createAppStore } from "./app-store";
 
@@ -10,12 +11,14 @@ const AppStoreContext = createContext<AppStore | null>(null);
 /** The app's only provider: gives each request, and each browser tab, its own store. */
 export function AppStoreProvider({
   initial,
+  projectLayout,
   children,
 }: {
   initial: InitialSession;
+  projectLayout: ProjectLayout;
   children: ReactNode;
 }) {
-  const [store] = useState(() => createAppStore(initial));
+  const [store] = useState(() => createAppStore(initial, projectLayout));
   return <AppStoreContext value={store}>{children}</AppStoreContext>;
 }
 
